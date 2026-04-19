@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}Provider Dashboard – Orbin{% endblock %}
+{% block content %}
+<div class="dash-layout">
+  <aside class="dash-sidebar" id="dashSidebar">
+    <div class="ds-header">
+      <div class="ds-avatar provider">{{ session.get('name','P')[:1].upper() }}</div>
+      <div>
+        <strong>{{ provider.business_name }}</strong>
+        <span>Event Manager</span>
+      </div>
+    </div>
+    <nav class="ds-nav">
+      <a href="#" class="ds-link active" data-section="overview"><i class="fas fa-home"></i> Overview</a>
+      <a href="#" class="ds-link" data-section="bookings"><i class="fas fa-calendar-check"></i> Bookings</a>
+      <a href="#" class="ds-link" data-section="reviews"><i class="fas fa-star"></i> Reviews</a>
+      <a href="{{ url_for('edit_provider_profile') }}" class="ds-link"><i class="fas fa-edit"></i> Edit Profile</a>
+      <a href="{{ url_for('messages') }}" class="ds-link"><i class="fas fa-comment-dots"></i> Messages</a>
+      <a href="{{ url_for('provider_profile', pid=provider.id) }}" class="ds-link" target="_blank"><i class="fas fa-external-link-alt"></i> View Public Profile</a>
+      <a href="{{ url_for('logout') }}" class="ds-link logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <button class="sidebar-toggle" onclick="document.getElementById('dashSidebar').classList.toggle('open')">
+        <i class="fas fa-bars"></i>
+      </button>
+      <h2 id="pageTitle">Overview</h2>
+      <div class="dt-actions">
+        <div class="avail-toggle">
+          <span>Available:</span>
+          <form method="POST" action="{{ url_for('toggle_provider', pid=provider.id) }}" style="display:inline">
+            <button type="submit" class="toggle-btn {{ 'on' if provider.is_available else 'off' }}">
+              {{ 'ON' if provider.is_available else 'OFF' }}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="dash-section active" id="section-overview">
+      <div class="welcome-banner provider-banner">
+        <h3>Hello, {{ session.get('name','').split()[0] }}! 🎯</h3>
+        <p>Your event management dashboard</p>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-icon s1"><i class="fas fa-calendar"></i></div><div><div class="stat-val">{{ stats.total_bookings }}</div><div class="stat-lbl">Total Bookings</div></div></div>
+        <div class="stat-box"><div class="stat-icon s2"><i class="fas fa-clock"></i></div><div><div class="stat-val">{{ stats.pending }}</div><div class="stat-lbl">Pending</div></div></div>
+        <div class="stat-box"><div class="stat-icon s3"><i class="fas fa-check-circle"></i></div><div><div class="stat-val">{{ stats.confirmed }}</div><div class="stat-lbl">Confirmed</div></div></div>
+        <div class="stat-box"><div class="stat-icon s4"><i class="fas fa-rupee-sign"></i></div><div><div class="stat-val">₹{{ "{:,.0f}".format(stats.revenue) }}</div><div class="stat-lbl">Revenue</div></div></div>
+      </div>
+
+      <!-- Upcoming events -->
+      <div class="dash-card">
+        <div class="dc-header"><h3>Upcoming Events ({{ stats.upcoming_count }})</h3></div>
+        {% if upcoming %}
+        {% for b in upcoming %}
+        <div class="booking-row">
+          <div class="br-icon"><i class="fas fa-calendar-star"></i></div>
+          <div class="br-info">
+            <strong>{{ b.event_type }}</strong>
+            <span>{{ b.client_name }} · {{ b.event_date }} · {{ b.event_location }}</span>
+          </div>
+          <span class="status-badge status-confirmed">Confirmed</span>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-mini"><i class="fas fa-calendar"></i><p>No upcoming events</p></div>
+        {% endif %}
+      </div>
+
+      <!-- Pending requests -->
+      <div class="dash-card">
+        <div class="dc-header"><h3>Pending Requests</h3><button class="dc-view-all" onclick="showSection('bookings')">View all →</button></div>
+        {% set pending_list = bookings|selectattr('status','equalto','pending')|list %}
+        {% if pending_list %}
+        {% for b in pending_list[:3] %}
+        <div class="booking-row">
+          <div class="br-icon pending"><i class="fas fa-clock"></i></div>
+          <div class="br-info">
+            <strong>{{ b.client_name }}</strong>
+            <span>{{ b.event_type }} · {{ b.event_date }}</span>
+          </div>
+          <div class="br-action-btns">
+            <form method="POST" action="{{ url_for('update_booking_status', bid=b.id) }}" style="display:inline">
+              <input type="hidden" name="status" value="confirmed">
+              <button type="submit" class="ab ab-pay">Accept</button>
+            </form>
+            <form method="POST" action="{{ url_for('update_booking_status', bid=b.id) }}" style="display:inline">
+              <input type="hidden" name="status" value="rejected">
+              <button type="submit" class="ab ab-cancel">Reject</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-mini"><i class="fas fa-check"></i><p>No pending requests</p></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- BOOKINGS -->
+    <div class="dash-section" id="section-bookings">
+      <h2>All Bookings</h2>
+      {% if bookings %}
+      <div class="bookings-table-wrap">
+        <table class="dash-table">
+          <thead><tr><th>Client</th><th>Event</th><th>Date</th><th>Guests</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+          {% for b in bookings %}
+          <tr>
+            <td><strong>{{ b.client_name }}</strong><br><small>{{ b.client_email }}</small></td>
+            <td>{{ b.event_type }}<br><small>{{ b.event_location }}</small></td>
+            <td>{{ b.event_date }}</td>
+            <td>{{ b.guests_count }}</td>
+            <td>₹{{ "{:,.0f}".format(b.total_price) }}<br>
+              <small class="{{ 'text-green' if b.payment_status=='paid' else 'text-orange' }}">{{ b.payment_status|title }}</small>
+            </td>
+            <td><span class="status-badge status-{{ b.status }}">{{ b.status|replace('_',' ')|title }}</span></td>
+            <td>
+              <div class="action-btns">
+                {% if b.status == 'pending' %}
+                <form method="POST" action="{{ url_for('update_booking_status', bid=b.id) }}" style="display:inline">
+                  <input type="hidden" name="status" value="confirmed">
+                  <button type="submit" class="ab ab-pay">Accept</button>
+                </form>
+                <form method="POST" action="{{ url_for('update_booking_status', bid=b.id) }}" style="display:inline">
+                  <input type="hidden" name="status" value="rejected">
+                  <button type="submit" class="ab ab-cancel">Reject</button>
+                </form>
+                {% endif %}
+                {% if b.status == 'confirmed' %}
+                <form method="POST" action="{{ url_for('update_booking_status', bid=b.id) }}" style="display:inline">
+                  <input type="hidden" name="status" value="completed">
+                  <button type="submit" class="ab ab-complete">Complete</button>
+                </form>
+                {% endif %}
+                <a href="{{ url_for('chat', other_id=b.user_id) }}" class="ab ab-view">Chat</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><i class="fas fa-calendar-times"></i><h3>No bookings yet</h3><p>Keep your profile updated to attract clients</p></div>
+      {% endif %}
+    </div>
+
+    <!-- REVIEWS -->
+    <div class="dash-section" id="section-reviews">
+      <h2>Client Reviews</h2>
+      {% if reviews %}
+      <div class="reviews-list">
+        {% for r in reviews %}
+        <div class="review-card">
+          <div class="review-header">
+            <div class="reviewer-avatar">{{ r.reviewer_name[:1] }}</div>
+            <div><strong>{{ r.reviewer_name }}</strong>
+              <div class="r-stars">{% for i in range(5) %}<i class="fas fa-star {{ 'active' if i < r.rating }}"></i>{% endfor %}</div>
+            </div>
+            <span class="review-date">{{ r.created_at[:10] if r.created_at else '' }}</span>
+          </div>
+          <p>{{ r.comment or '—' }}</p>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state"><i class="fas fa-star"></i><h3>No reviews yet</h3><p>Complete bookings to receive reviews</p></div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+
+<script>
+function showSection(name) {
+  document.querySelectorAll('.dash-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  document.querySelectorAll('.ds-link[data-section]').forEach(l => l.classList.remove('active'));
+  document.querySelector(`[data-section="${name}"]`)?.classList.add('active');
+  document.getElementById('pageTitle').textContent = name.charAt(0).toUpperCase() + name.slice(1);
+}
+document.querySelectorAll('.ds-link[data-section]').forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    showSection(this.dataset.section);
+    if (window.innerWidth < 768) document.getElementById('dashSidebar').classList.remove('open');
+  });
+});
+</script>
+{% endblock %}

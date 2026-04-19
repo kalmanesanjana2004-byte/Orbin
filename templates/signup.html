@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Create Account – Orbin{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-left">
+    <div class="auth-brand"><i class="fas fa-star"></i> Orbin</div>
+    <h2>Join Orbin Today!</h2>
+    <p>Create your free account and start planning extraordinary events.</p>
+    <div class="auth-steps">
+      <div class="as"><div class="as-num">1</div><div><strong>Create Account</strong><p>Quick sign-up in seconds</p></div></div>
+      <div class="as"><div class="as-num">2</div><div><strong>Browse Managers</strong><p>Find the perfect fit</p></div></div>
+      <div class="as"><div class="as-num">3</div><div><strong>Book & Celebrate</strong><p>Your dream event awaits</p></div></div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-card">
+      <h2>Create Account</h2>
+      <p class="auth-sub">Already have one? <a href="{{ url_for('login') }}">Sign in</a></p>
+
+      {% if error %}
+      <div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> {{ error }}</div>
+      {% endif %}
+
+      <!-- Role tabs -->
+      <div class="role-tabs" id="roleTabs">
+        <button type="button" class="role-tab active" onclick="setRole('user', this)">
+          <i class="fas fa-user"></i> I'm a Client
+        </button>
+        <button type="button" class="role-tab" onclick="setRole('provider', this)">
+          <i class="fas fa-briefcase"></i> I'm a Provider
+        </button>
+      </div>
+
+      <form method="POST" id="signupForm">
+        <input type="hidden" name="role" id="roleInput" value="user">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <div class="input-wrap"><i class="fas fa-user"></i>
+              <input type="text" name="name" placeholder="Your full name" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <div class="input-wrap"><i class="fas fa-phone"></i>
+              <input type="tel" name="phone" placeholder="+91 98765 43210">
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address *</label>
+          <div class="input-wrap"><i class="fas fa-envelope"></i>
+            <input type="email" name="email" placeholder="you@example.com" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Password *</label>
+            <div class="input-wrap"><i class="fas fa-lock"></i>
+              <input type="password" name="password" id="pwd" placeholder="Min. 6 chars" required minlength="6" oninput="pwStrength(this.value)">
+              <button type="button" class="eye-btn" onclick="togglePass('pwd',this)"><i class="fas fa-eye"></i></button>
+            </div>
+            <div class="pw-bar"><div class="pw-fill" id="pwFill"></div></div>
+            <p id="pwLabel" style="font-size:11px;margin-top:3px"></p>
+          </div>
+          <div class="form-group">
+            <label>Confirm Password *</label>
+            <div class="input-wrap"><i class="fas fa-lock"></i>
+              <input type="password" name="confirm_password" id="pwd2" placeholder="Repeat password" required oninput="checkMatch()">
+            </div>
+            <p id="matchLabel" style="font-size:11px;margin-top:3px"></p>
+          </div>
+        </div>
+        <button type="submit" class="btn-full" id="signupBtn"><i class="fas fa-user-plus"></i> Create Account</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function setRole(role, btn) {
+  document.getElementById('roleInput').value = role;
+  document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function togglePass(id, btn) {
+  const i = document.getElementById(id);
+  i.type = i.type === 'password' ? 'text' : 'password';
+  btn.querySelector('i').className = i.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+}
+function pwStrength(v) {
+  const fill = document.getElementById('pwFill');
+  const label = document.getElementById('pwLabel');
+  let score = 0;
+  if (v.length >= 6) score++;
+  if (v.length >= 10) score++;
+  if (/[A-Z]/.test(v)) score++;
+  if (/[0-9]/.test(v)) score++;
+  if (/[^A-Za-z0-9]/.test(v)) score++;
+  const lvl = [{w:'0%',c:'transparent',t:''},{w:'25%',c:'#ef4444',t:'Weak'},{w:'50%',c:'#f59e0b',t:'Fair'},{w:'75%',c:'#3b82f6',t:'Good'},{w:'100%',c:'#22c55e',t:'Strong'}];
+  const l = lvl[Math.min(score,4)];
+  fill.style.width = l.w; fill.style.background = l.c;
+  label.textContent = l.t; label.style.color = l.c;
+}
+function checkMatch() {
+  const p1 = document.getElementById('pwd').value;
+  const p2 = document.getElementById('pwd2').value;
+  const lbl = document.getElementById('matchLabel');
+  if (!p2) { lbl.textContent = ''; return; }
+  if (p1 === p2) { lbl.innerHTML = '<span style="color:#22c55e">✓ Passwords match</span>'; }
+  else { lbl.innerHTML = '<span style="color:#ef4444">✗ Passwords do not match</span>'; }
+}
+document.getElementById('signupForm').addEventListener('submit', function(e) {
+  const p1 = document.getElementById('pwd').value;
+  const p2 = document.getElementById('pwd2').value;
+  if (p1 !== p2) { e.preventDefault(); checkMatch(); return; }
+  const b = document.getElementById('signupBtn');
+  b.disabled = true;
+  b.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating…';
+});
+</script>
+{% endblock %}

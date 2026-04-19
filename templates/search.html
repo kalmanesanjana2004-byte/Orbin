@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Find Event Managers – Orbin{% endblock %}
+{% block content %}
+
+<div class="search-page">
+  <!-- Sidebar filters -->
+  <aside class="filter-sidebar" id="filterSidebar">
+    <div class="filter-header">
+      <h3><i class="fas fa-sliders-h"></i> Filters</h3>
+      <button class="close-filters" onclick="toggleFilters()"><i class="fas fa-times"></i></button>
+    </div>
+    <form method="GET" action="{{ url_for('search') }}" id="filterForm">
+      <div class="filter-group">
+        <label>Search</label>
+        <div class="input-wrap sm"><i class="fas fa-search"></i>
+          <input type="text" name="q" value="{{ keyword }}" placeholder="Name, location…">
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Category</label>
+        <div class="cat-pills">
+          {% for cat, icon, label in [('','fas fa-th','All'),('wedding','fas fa-heart','Wedding'),('corporate','fas fa-briefcase','Corporate'),('personal','fas fa-birthday-cake','Personal'),('public','fas fa-users','Public')] %}
+          <label class="cat-pill {{ 'active' if category==cat }}">
+            <input type="radio" name="category" value="{{ cat }}" {{ 'checked' if category==cat }} hidden>
+            <i class="{{ icon }}"></i> {{ label }}
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Location</label>
+        <div class="input-wrap sm"><i class="fas fa-map-marker-alt"></i>
+          <input type="text" name="location" value="{{ location }}" placeholder="City or state">
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Min Rating</label>
+        <select name="min_rating">
+          <option value="0">Any rating</option>
+          {% for r in [4.5,4.0,3.5,3.0] %}
+          <option value="{{ r }}" {{ 'selected' if request.args.get('min_rating','0')|float == r }}>{{ r }}+ ★</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Sort By</label>
+        <select name="sort">
+          <option value="rating"     {{ 'selected' if sort_by=='rating'     }}>Highest Rated</option>
+          <option value="price_asc"  {{ 'selected' if sort_by=='price_asc'  }}>Price: Low→High</option>
+          <option value="price_desc" {{ 'selected' if sort_by=='price_desc' }}>Price: High→Low</option>
+          <option value="newest"     {{ 'selected' if sort_by=='newest'     }}>Newest</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-full">Apply Filters</button>
+      <a href="{{ url_for('search') }}" class="btn-outline-sm" style="display:block;text-align:center;margin-top:8px">Clear All</a>
+    </form>
+  </aside>
+
+  <!-- Results -->
+  <div class="search-results">
+    <div class="results-header">
+      <div>
+        <h2>{{ providers|length }} Manager{{ 's' if providers|length != 1 }} Found</h2>
+        {% if keyword or category or location %}
+        <p class="results-meta">
+          {% if keyword %}<span class="filter-tag">{{ keyword }} <a href="#">×</a></span>{% endif %}
+          {% if category %}<span class="filter-tag">{{ category|title }} <a href="#">×</a></span>{% endif %}
+          {% if location %}<span class="filter-tag">{{ location }} <a href="#">×</a></span>{% endif %}
+        </p>
+        {% endif %}
+      </div>
+      <button class="filter-toggle-btn" onclick="toggleFilters()">
+        <i class="fas fa-sliders-h"></i> Filters
+      </button>
+    </div>
+
+    {% if providers %}
+    <div class="providers-grid">
+      {% for p in providers %}
+      <a href="{{ url_for('provider_profile', pid=p.id) }}" class="provider-card">
+        <div class="pcard-img" style="background-image:url('{{ p.portfolio_img or 'https://images.unsplash.com/photo-1519741497674-611481863552?w=400' }}')">
+          <span class="pcard-cat {{ p.category }}">{{ p.category|title }}</span>
+          {% if p.is_available %}<span class="pcard-avail">✓ Available</span>{% else %}<span class="pcard-unavail">Unavailable</span>{% endif %}
+        </div>
+        <div class="pcard-body">
+          <h3 class="pcard-name">{{ p.business_name }}</h3>
+          <p class="pcard-loc"><i class="fas fa-map-marker-alt"></i> {{ p.location }}</p>
+          <p class="pcard-desc">{{ p.description[:90] }}…</p>
+          <div class="pcard-tags">
+            {% for svc in (p.services_offered or '').split(',')[:3] %}
+            {% if svc.strip() %}<span class="ptag">{{ svc.strip() }}</span>{% endif %}
+            {% endfor %}
+          </div>
+          <div class="pcard-meta">
+            <div class="pcard-stars">
+              {% for i in range(5) %}<i class="fas fa-star {{ 'active' if i < p.rating|int }}"></i>{% endfor %}
+              <span>{{ p.rating }} ({{ p.total_reviews }})</span>
+            </div>
+            <div class="pcard-price">₹{{ "{:,.0f}".format(p.price_per_day) }}<small>/day</small></div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-search-minus"></i>
+      <h3>No managers found</h3>
+      <p>Try adjusting your filters or search terms</p>
+      <a href="{{ url_for('search') }}" class="btn-primary-lg">Clear Filters</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function toggleFilters() {
+  document.getElementById('filterSidebar').classList.toggle('open');
+}
+// Cat pills radio
+document.querySelectorAll('.cat-pill input').forEach(radio => {
+  radio.addEventListener('change', function() {
+    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+    this.closest('.cat-pill').classList.add('active');
+  });
+});
+</script>
+{% endblock %}

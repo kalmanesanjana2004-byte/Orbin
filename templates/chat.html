@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Chat with {{ other.name }} – Orbin{% endblock %}
+{% block content %}
+<div class="container" style="padding:20px;max-width:800px">
+  <div class="chat-container">
+    <div class="chat-header">
+      <a href="{{ url_for('messages') }}" class="back-link"><i class="fas fa-arrow-left"></i></a>
+      <div class="chat-avatar">{{ other.name[:1].upper() }}</div>
+      <div><strong>{{ other.name }}</strong><span>{{ other.role|title }}</span></div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      {% for m in messages %}
+      <div class="msg-wrap {{ 'mine' if m.sender_id == session.get('user_id') else 'theirs' }}">
+        <div class="msg-bubble">
+          {{ m.content }}
+          <span class="msg-time">{{ m.created_at[11:16] if m.created_at else '' }}</span>
+        </div>
+      </div>
+      {% endfor %}
+      {% if not messages %}
+      <div style="text-align:center;color:#888;padding:40px">Start the conversation!</div>
+      {% endif %}
+    </div>
+
+    <form method="POST" class="chat-input-form" id="chatForm">
+      <input type="text" name="content" id="msgInput" placeholder="Type a message…" autocomplete="off" required>
+      <button type="submit"><i class="fas fa-paper-plane"></i></button>
+    </form>
+  </div>
+</div>
+
+<script>
+const cm = document.getElementById('chatMessages');
+cm.scrollTop = cm.scrollHeight;
+</script>
+{% endblock %}

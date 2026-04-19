@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile – Orbin{% endblock %}
+{% block content %}
+<div class="container" style="padding:40px 20px 80px; max-width:800px">
+  <div class="page-header">
+    <a href="{{ url_for('provider_dashboard') }}" class="back-link"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    <h1>Edit Provider Profile</h1>
+    <p>Keep your profile up to date to attract more clients</p>
+  </div>
+
+  <div class="edit-profile-card">
+    <form method="POST" enctype="multipart/form-data">
+      <div class="form-section">
+        <h3><i class="fas fa-building"></i> Business Information</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Business Name *</label>
+            <div class="input-wrap"><i class="fas fa-store"></i>
+              <input type="text" name="business_name" value="{{ provider.get('business_name','') }}" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Category *</label>
+            <select name="category" required>
+              {% for cat, label in [('wedding','Wedding Events'),('corporate','Corporate Events'),('personal','Personal Events'),('public','Public Events')] %}
+              <option value="{{ cat }}" {{ 'selected' if provider.get('category')==cat }}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Location *</label>
+          <div class="input-wrap"><i class="fas fa-map-marker-alt"></i>
+            <input type="text" name="location" value="{{ provider.get('location','') }}" placeholder="City, State" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>About / Description</label>
+          <textarea name="description" rows="4" placeholder="Tell clients about your services, specialties, and experience…">{{ provider.get('description','') }}</textarea>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3><i class="fas fa-rupee-sign"></i> Pricing & Details</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Price Per Day (₹) *</label>
+            <div class="input-wrap"><i class="fas fa-tag"></i>
+              <input type="number" name="price_per_day" value="{{ provider.get('price_per_day',50000) }}" min="1000" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Experience (years)</label>
+            <div class="input-wrap"><i class="fas fa-briefcase"></i>
+              <input type="number" name="experience_years" value="{{ provider.get('experience_years',0) }}" min="0">
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Team Size</label>
+            <div class="input-wrap"><i class="fas fa-users"></i>
+              <input type="number" name="team_size" value="{{ provider.get('team_size',1) }}" min="1">
+            </div>
+          </div>
+          <div class="form-group" style="display:flex;align-items:center;gap:12px;padding-top:28px">
+            <label style="margin:0">Available for bookings?</label>
+            <label class="toggle-switch">
+              <input type="checkbox" name="is_available" {{ 'checked' if provider.get('is_available',1) }}>
+              <span class="ts-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Services Offered (comma-separated)</label>
+          <div class="input-wrap"><i class="fas fa-list"></i>
+            <input type="text" name="services_offered" value="{{ provider.get('services_offered','') }}"
+                   placeholder="e.g. Stage Design, Catering, Photography, DJ">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3><i class="fas fa-image"></i> Portfolio Image</h3>
+        {% if provider.get('portfolio_img') %}
+        <div style="margin-bottom:16px">
+          <img src="{{ provider.portfolio_img }}" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px">
+          <p style="font-size:12px;color:#888;margin-top:6px">Current image — upload a new one to replace</p>
+        </div>
+        {% endif %}
+        <div class="input-wrap"><i class="fas fa-upload"></i>
+          <input type="file" name="portfolio_img" accept="image/*">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-full"><i class="fas fa-save"></i> Save Changes</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

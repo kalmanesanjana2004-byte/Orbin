@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}{{ provider.business_name }} – Orbin{% endblock %}
+{% block content %}
+
+<div class="profile-page">
+  <!-- Hero Banner -->
+  <div class="profile-hero" style="background-image:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url('{{ provider.portfolio_img or 'https://images.unsplash.com/photo-1519741497674-611481863552?w=1200' }}')">
+    <div class="container">
+      <div class="profile-hero-content">
+        <span class="pcat-badge {{ provider.category }}">{{ provider.category|title }} Events</span>
+        <h1>{{ provider.business_name }}</h1>
+        <div class="p-meta-row">
+          <span><i class="fas fa-map-marker-alt"></i> {{ provider.location }}</span>
+          <span><i class="fas fa-star" style="color:#f59e0b"></i> {{ provider.rating }} ({{ provider.total_reviews }} reviews)</span>
+          <span><i class="fas fa-briefcase"></i> {{ provider.experience_years }}+ years</span>
+          <span><i class="fas fa-users"></i> Team of {{ provider.team_size }}</span>
+        </div>
+        <div class="p-price-row">
+          <span class="big-price">₹{{ "{:,.0f}".format(provider.price_per_day) }}<small>/day</small></span>
+          {% if provider.is_available %}
+          <span class="avail-badge"><i class="fas fa-check-circle"></i> Available for Booking</span>
+          {% else %}
+          <span class="unavail-badge"><i class="fas fa-times-circle"></i> Currently Unavailable</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="profile-layout">
+      <!-- Main content -->
+      <div class="profile-main">
+        <!-- About -->
+        <div class="profile-section">
+          <h2><i class="fas fa-info-circle"></i> About</h2>
+          <p>{{ provider.description }}</p>
+        </div>
+
+        <!-- Services -->
+        {% if provider.services_offered %}
+        <div class="profile-section">
+          <h2><i class="fas fa-list-check"></i> Services Offered</h2>
+          <div class="services-tags">
+            {% for svc in provider.services_offered.split(',') %}
+            {% if svc.strip() %}
+            <span class="svc-tag"><i class="fas fa-check"></i> {{ svc.strip() }}</span>
+            {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Reviews -->
+        <div class="profile-section">
+          <h2><i class="fas fa-star"></i> Reviews ({{ reviews|length }})</h2>
+          {% if reviews %}
+          <div class="reviews-list">
+            {% for r in reviews %}
+            <div class="review-card">
+              <div class="review-header">
+                <div class="reviewer-avatar">{{ r.reviewer_name[:1] }}</div>
+                <div>
+                  <strong>{{ r.reviewer_name }}</strong>
+                  <div class="r-stars">
+                    {% for i in range(5) %}<i class="fas fa-star {{ 'active' if i < r.rating }}"></i>{% endfor %}
+                  </div>
+                </div>
+                <span class="review-date">{{ r.created_at[:10] if r.created_at else '' }}</span>
+              </div>
+              <p>{{ r.comment or '—' }}</p>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="no-reviews">No reviews yet. Be the first to book and review!</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Sticky booking card -->
+      <div class="profile-sidebar">
+        <div class="booking-widget">
+          <div class="bw-price">₹{{ "{:,.0f}".format(provider.price_per_day) }}<small>/day</small></div>
+          {% if session.get('user_id') and session.get('role') == 'user' %}
+            {% if provider.is_available %}
+            <a href="{{ url_for('book_provider', pid=provider.id) }}" class="btn-book-now">
+              <i class="fas fa-calendar-check"></i> Book Now
+            </a>
+            {% else %}
+            <button class="btn-book-now disabled" disabled>Currently Unavailable</button>
+            {% endif %}
+            <a href="{{ url_for('chat', other_id=provider.user_id) }}" class="btn-message">
+              <i class="fas fa-comment-dots"></i> Send Message
+            </a>
+          {% elif not session.get('user_id') %}
+          <a href="{{ url_for('login') }}" class="btn-book-now">
+            <i class="fas fa-sign-in-alt"></i> Login to Book
+          </a>
+          {% endif %}
+
+          <div class="bw-details">
+            <div class="bwd"><i class="fas fa-check"></i> Verified Provider</div>
+            <div class="bwd"><i class="fas fa-shield-alt"></i> Secure Payment</div>
+            <div class="bwd"><i class="fas fa-undo"></i> Free Cancellation (48h)</div>
+          </div>
+        </div>
+
+        <!-- Quick Info -->
+        <div class="quick-info">
+          <h3>Quick Info</h3>
+          <table>
+            <tr><td><i class="fas fa-tag"></i> Category</td><td>{{ provider.category|title }}</td></tr>
+            <tr><td><i class="fas fa-briefcase"></i> Experience</td><td>{{ provider.experience_years }} years</td></tr>
+            <tr><td><i class="fas fa-users"></i> Team Size</td><td>{{ provider.team_size }} members</td></tr>
+            <tr><td><i class="fas fa-phone"></i> Contact</td><td>{{ provider.phone or 'On request' }}</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

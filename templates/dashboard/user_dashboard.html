@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard – Orbin{% endblock %}
+{% block content %}
+<div class="dash-layout">
+  <!-- Sidebar -->
+  <aside class="dash-sidebar" id="dashSidebar">
+    <div class="ds-header">
+      <div class="ds-avatar">{{ session.get('name','U')[:1].upper() }}</div>
+      <div>
+        <strong>{{ session.get('name','User') }}</strong>
+        <span>Client Account</span>
+      </div>
+    </div>
+    <nav class="ds-nav">
+      <a href="#" class="ds-link active" data-section="overview"><i class="fas fa-home"></i> Overview</a>
+      <a href="#" class="ds-link" data-section="bookings"><i class="fas fa-calendar-check"></i> My Bookings</a>
+      <a href="{{ url_for('search') }}" class="ds-link"><i class="fas fa-search"></i> Find Managers</a>
+      <a href="{{ url_for('messages') }}" class="ds-link"><i class="fas fa-comment-dots"></i> Messages</a>
+      <a href="{{ url_for('user_profile') }}" class="ds-link"><i class="fas fa-user"></i> Profile</a>
+      <a href="{{ url_for('logout') }}" class="ds-link logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="dash-main">
+    <!-- Top bar -->
+    <div class="dash-topbar">
+      <button class="sidebar-toggle" onclick="document.getElementById('dashSidebar').classList.toggle('open')">
+        <i class="fas fa-bars"></i>
+      </button>
+      <h2 id="pageTitle">Overview</h2>
+      <div class="dt-actions">
+        <div class="notif-count" title="Notifications">
+          <i class="fas fa-bell"></i>
+          {% if unread > 0 %}<span class="nbadge">{{ unread }}</span>{% endif %}
+        </div>
+        <a href="{{ url_for('search') }}" class="btn-sm-primary">+ New Booking</a>
+      </div>
+    </div>
+
+    <!-- OVERVIEW SECTION -->
+    <div class="dash-section active" id="section-overview">
+      <div class="welcome-banner">
+        <h3>Welcome back, {{ session.get('name','').split()[0] }}! 👋</h3>
+        <p>Here's what's happening with your events</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-icon s1"><i class="fas fa-calendar"></i></div>
+          <div><div class="stat-val">{{ stats.total }}</div><div class="stat-lbl">Total Bookings</div></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-icon s2"><i class="fas fa-check-circle"></i></div>
+          <div><div class="stat-val">{{ stats.confirmed }}</div><div class="stat-lbl">Confirmed</div></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-icon s3"><i class="fas fa-star"></i></div>
+          <div><div class="stat-val">{{ stats.completed }}</div><div class="stat-lbl">Completed</div></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-icon s4"><i class="fas fa-rupee-sign"></i></div>
+          <div><div class="stat-val">₹{{ "{:,.0f}".format(stats.spent) }}</div><div class="stat-lbl">Total Spent</div></div>
+        </div>
+      </div>
+
+      <!-- Recent bookings preview -->
+      <div class="dash-card">
+        <div class="dc-header">
+          <h3>Recent Bookings</h3>
+          <button class="dc-view-all" onclick="showSection('bookings')">View all →</button>
+        </div>
+        {% if bookings %}
+        <div class="bookings-list">
+          {% for b in bookings[:4] %}
+          <div class="booking-row">
+            <div class="br-img" style="background-image:url('{{ b.portfolio_img or '' }}')"></div>
+            <div class="br-info">
+              <strong>{{ b.business_name }}</strong>
+              <span>{{ b.event_type }} · {{ b.event_date }}</span>
+            </div>
+            <div class="br-price">₹{{ "{:,.0f}".format(b.total_price) }}</div>
+            <span class="status-badge status-{{ b.status }}">{{ b.status|title }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-mini">
+          <i class="fas fa-calendar-times"></i>
+          <p>No bookings yet. <a href="{{ url_for('search') }}">Find event managers</a></p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Notifications -->
+      <div class="dash-card">
+        <div class="dc-header"><h3>Notifications</h3>
+          <form method="POST" action="{{ url_for('mark_notifications_read') }}"><button type="submit" class="dc-view-all">Mark all read</button></form>
+        </div>
+        {% if notifications %}
+        {% for n in notifications[:5] %}
+        <div class="notif-row {{ 'unread' if not n.is_read }}">
+          <div class="nr-icon type-{{ n.type }}"><i class="fas fa-{{ 'calendar-check' if n.type=='booking' else 'credit-card' if n.type=='payment' else 'star' if n.type=='review' else 'info-circle' }}"></i></div>
+          <div><strong>{{ n.title }}</strong><p>{{ n.message }}</p></div>
+          <small>{{ n.created_at[:10] if n.created_at else '' }}</small>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-mini"><i class="fas fa-bell-slash"></i><p>No notifications</p></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- BOOKINGS SECTION -->
+    <div class="dash-section" id="section-bookings">
+      <h2>My Bookings</h2>
+      {% if bookings %}
+      <div class="bookings-table-wrap">
+        <table class="dash-table">
+          <thead><tr><th>Manager</th><th>Event Type</th><th>Date</th><th>Location</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+          {% for b in bookings %}
+          <tr>
+            <td><strong>{{ b.business_name }}</strong><br><small>{{ b.category|title }}</small></td>
+            <td>{{ b.event_type }}</td>
+            <td>{{ b.event_date }}</td>
+            <td>{{ b.event_location }}</td>
+            <td>₹{{ "{:,.0f}".format(b.total_price) }}<br>
+              <small class="{{ 'text-green' if b.payment_status=='paid' else 'text-orange' }}">{{ b.payment_status|title }}</small>
+            </td>
+            <td><span class="status-badge status-{{ b.status }}">{{ b.status|replace('_',' ')|title }}</span></td>
+            <td>
+              <div class="action-btns">
+                {% if b.payment_status == 'pending' %}
+                <a href="{{ url_for('payment_page', bid=b.id) }}" class="ab ab-pay">Pay</a>
+                {% endif %}
+                {% if b.status == 'completed' %}
+                <a href="{{ url_for('write_review', bid=b.id) }}" class="ab ab-review">Review</a>
+                {% endif %}
+                {% if b.status in ('pending','confirmed') %}
+                <form method="POST" action="{{ url_for('cancel_booking', bid=b.id) }}" onsubmit="return confirm('Cancel this booking?')">
+                  <button type="submit" class="ab ab-cancel">Cancel</button>
+                </form>
+                {% endif %}
+                <a href="{{ url_for('booking_confirmation', bid=b.id) }}" class="ab ab-view">View</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i class="fas fa-calendar-times"></i>
+        <h3>No Bookings Yet</h3>
+        <p>Start by finding an event manager</p>
+        <a href="{{ url_for('search') }}" class="btn-primary-lg">Find Event Managers</a>
+      </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+
+<script>
+function showSection(name) {
+  document.querySelectorAll('.dash-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  document.querySelectorAll('.ds-link').forEach(l => l.classList.remove('active'));
+  document.querySelector(`[data-section="${name}"]`)?.classList.add('active');
+  document.getElementById('pageTitle').textContent = name.charAt(0).toUpperCase() + name.slice(1);
+}
+document.querySelectorAll('.ds-link[data-section]').forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    showSection(this.dataset.section);
+    if (window.innerWidth < 768) document.getElementById('dashSidebar').classList.remove('open');
+  });
+});
+</script>
+{% endblock %}

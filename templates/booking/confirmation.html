@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Booking Confirmed – Orbin{% endblock %}
+{% block content %}
+<div class="container" style="padding:60px 20px 80px;max-width:700px">
+  <!-- Confetti pieces -->
+  <div id="confetti-wrap"></div>
+
+  <div class="confirmation-card">
+    <div class="conf-icon"><i class="fas fa-check"></i></div>
+    <h1>Booking Confirmed! 🎉</h1>
+    <p>Your request has been sent to the event manager. Payment received successfully.</p>
+    <div class="conf-id">Booking #{{ booking.id }} &nbsp;|&nbsp; {{ booking.payment_id }}</div>
+
+    <div class="conf-details">
+      <div class="cd-row"><span>Event Manager</span><strong>{{ booking.business_name }}</strong></div>
+      <div class="cd-row"><span>Event Type</span><strong>{{ booking.event_type }}</strong></div>
+      <div class="cd-row"><span>Event Date</span><strong>{{ booking.event_date }}</strong></div>
+      <div class="cd-row"><span>Location</span><strong>{{ booking.event_location }}</strong></div>
+      <div class="cd-row"><span>Guests</span><strong>{{ booking.guests_count }}</strong></div>
+      <div class="cd-row"><span>Duration</span><strong>{{ booking.duration_days }} day(s)</strong></div>
+      <div class="cd-row total"><span>Amount Paid</span><strong>₹{{ "{:,.0f}".format(booking.total_price) }}</strong></div>
+    </div>
+
+    <div class="conf-actions">
+      <a href="{{ url_for('user_dashboard') }}" class="btn-primary-lg"><i class="fas fa-tachometer-alt"></i> My Dashboard</a>
+      <a href="{{ url_for('chat', other_id=booking.provider_id) }}" class="btn-outline-lg"><i class="fas fa-comment-dots"></i> Message Manager</a>
+    </div>
+
+    <p class="conf-note">📧 Confirmation details have been saved to your dashboard.</p>
+  </div>
+</div>
+
+<script>
+// Simple confetti
+const wrap = document.getElementById('confetti-wrap');
+const colors = ['#953553','#A95C68','#f59e0b','#22c55e','#3b82f6'];
+for (let i = 0; i < 60; i++) {
+  const el = document.createElement('div');
+  el.style.cssText = `position:fixed;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;background:${colors[Math.floor(Math.random()*5)]};left:${Math.random()*100}%;top:-10px;border-radius:${Math.random()>.5?'50%':'2px'};animation:confettiFall ${2+Math.random()*3}s ${Math.random()*2}s linear forwards;pointer-events:none;z-index:9999`;
+  wrap.appendChild(el);
+}
+const style = document.createElement('style');
+style.textContent = '@keyframes confettiFall{from{transform:translateY(-10px) rotate(0);opacity:1}to{transform:translateY(110vh) rotate(720deg);opacity:0}}';
+document.head.appendChild(style);
+setTimeout(() => wrap.remove(), 6000);
+</script>
+{% endblock %}

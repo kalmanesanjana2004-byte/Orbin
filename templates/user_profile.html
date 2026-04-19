@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}My Profile – Orbin{% endblock %}
+{% block content %}
+<div class="container" style="padding:40px 20px 80px;max-width:540px">
+  <div class="page-header">
+    <a href="{{ url_for('user_dashboard') }}" class="back-link"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    <h1>My Profile</h1>
+  </div>
+  <div class="edit-profile-card">
+    <form method="POST" action="{{ url_for('user_profile') }}">
+      <div class="profile-avatar-wrap">
+        <div class="big-avatar">{{ user.name[:1].upper() }}</div>
+        <div><h3>{{ user.name }}</h3><p>{{ user.email }}</p></div>
+      </div>
+      <div class="form-group">
+        <label>Full Name</label>
+        <div class="input-wrap"><i class="fas fa-user"></i>
+          <input type="text" name="name" value="{{ user.name }}" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email <span style="font-size:11px;color:#888">(cannot change)</span></label>
+        <div class="input-wrap"><i class="fas fa-envelope"></i>
+          <input type="email" value="{{ user.email }}" disabled>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <div class="input-wrap"><i class="fas fa-phone"></i>
+          <input type="tel" name="phone" value="{{ user.phone or '' }}" placeholder="+91 98765 43210">
+        </div>
+      </div>
+      <button type="submit" class="btn-full"><i class="fas fa-save"></i> Save Changes</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Orbin – Find & Book Event Managers{% endblock %}
+
+{% block content %}
+
+<!-- ── HERO ────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><i class="fas fa-star"></i> India's #1 Event Platform</div>
+    <h1>Find the Perfect <span>Event Manager</span> for Your Special Day</h1>
+    <p>Connect with verified event professionals — weddings, corporate events, birthdays, concerts &amp; more.</p>
+
+    <!-- Search Bar -->
+    <form class="hero-search" action="{{ url_for('search') }}" method="GET">
+      <div class="hs-field">
+        <i class="fas fa-search"></i>
+        <input type="text" name="q" placeholder="Search event type or manager…">
+      </div>
+      <div class="hs-field hs-select">
+        <i class="fas fa-tag"></i>
+        <select name="category">
+          <option value="">All Categories</option>
+          <option value="wedding">💒 Wedding</option>
+          <option value="corporate">💼 Corporate</option>
+          <option value="personal">🎂 Personal</option>
+          <option value="public">🎪 Public</option>
+        </select>
+      </div>
+      <div class="hs-field">
+        <i class="fas fa-map-marker-alt"></i>
+        <input type="text" name="location" placeholder="City or State">
+      </div>
+      <button type="submit" class="hs-btn">Search</button>
+    </form>
+
+    <div class="hero-tags">
+      <a href="{{ url_for('search', category='wedding') }}" class="tag">💒 Wedding</a>
+      <a href="{{ url_for('search', category='corporate') }}" class="tag">💼 Corporate</a>
+      <a href="{{ url_for('search', category='personal') }}" class="tag">🎂 Birthday</a>
+      <a href="{{ url_for('search', category='public') }}" class="tag">🎪 Concerts</a>
+    </div>
+  </div>
+
+  <!-- Floating stat cards -->
+  <div class="hero-stats">
+    <div class="hstat"><span>{{ stats.providers }}+</span><p>Event Managers</p></div>
+    <div class="hstat"><span>{{ stats.bookings }}+</span><p>Events Completed</p></div>
+    <div class="hstat"><span>{{ stats.users }}+</span><p>Happy Clients</p></div>
+  </div>
+</section>
+
+<!-- ── CATEGORIES ──────────────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Browse by type</span>
+      <h2>What are you celebrating?</h2>
+      <p>Find specialists for every kind of event</p>
+    </div>
+    <div class="cat-grid">
+      <a href="{{ url_for('search', category='wedding') }}" class="cat-card" style="background-image:url('https://images.unsplash.com/photo-1519741497674-611481863552?w=600')">
+        <div class="cat-overlay"></div>
+        <div class="cat-body"><i class="fas fa-heart"></i><h3>Wedding Events</h3><p>Ceremonies, receptions & pre-wedding</p></div>
+      </a>
+      <a href="{{ url_for('search', category='corporate') }}" class="cat-card" style="background-image:url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600')">
+        <div class="cat-overlay"></div>
+        <div class="cat-body"><i class="fas fa-briefcase"></i><h3>Corporate Events</h3><p>Conferences, launches & seminars</p></div>
+      </a>
+      <a href="{{ url_for('search', category='personal') }}" class="cat-card" style="background-image:url('https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=600')">
+        <div class="cat-overlay"></div>
+        <div class="cat-body"><i class="fas fa-birthday-cake"></i><h3>Personal Events</h3><p>Birthdays, anniversaries & more</p></div>
+      </a>
+      <a href="{{ url_for('search', category='public') }}" class="cat-card" style="background-image:url('https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=600')">
+        <div class="cat-overlay"></div>
+        <div class="cat-body"><i class="fas fa-users"></i><h3>Public Events</h3><p>Concerts, fests & community events</p></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── TOP PROVIDERS ───────────────────────────────────────────────── -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Top Rated</span>
+      <h2>Featured Event Managers</h2>
+      <p>Handpicked professionals with proven track records</p>
+    </div>
+    <div class="providers-grid">
+      {% for p in top_providers %}
+      <a href="{{ url_for('provider_profile', pid=p.id) }}" class="provider-card">
+        <div class="pcard-img" style="background-image:url('{{ p.portfolio_img or 'https://images.unsplash.com/photo-1519741497674-611481863552?w=400' }}')">
+          <span class="pcard-cat">{{ p.category | title }}</span>
+          {% if p.is_available %}
+          <span class="pcard-avail">Available</span>
+          {% endif %}
+        </div>
+        <div class="pcard-body">
+          <h3 class="pcard-name">{{ p.business_name }}</h3>
+          <p class="pcard-loc"><i class="fas fa-map-marker-alt"></i> {{ p.location }}</p>
+          <div class="pcard-meta">
+            <div class="pcard-stars">
+              {% for i in range(5) %}
+                <i class="fas fa-star {{ 'active' if i < p.rating|int else '' }}"></i>
+              {% endfor %}
+              <span>{{ p.rating }} ({{ p.total_reviews }})</span>
+            </div>
+            <div class="pcard-price">₹{{ "{:,.0f}".format(p.price_per_day) }}<small>/day</small></div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <div style="text-align:center; margin-top:40px">
+      <a href="{{ url_for('search') }}" class="btn-primary-lg">View All Managers <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ────────────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Simple Process</span>
+      <h2>How Orbin Works</h2>
+      <p>Book your perfect event manager in 3 easy steps</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-icon"><i class="fas fa-search"></i></div>
+        <h3>Search & Discover</h3>
+        <p>Browse hundreds of verified event managers. Filter by category, location, price and ratings.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-icon"><i class="fas fa-calendar-check"></i></div>
+        <h3>Book & Pay Securely</h3>
+        <p>Select your date, fill the booking form, and make a secure simulated payment instantly.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-icon"><i class="fas fa-star"></i></div>
+        <h3>Celebrate & Review</h3>
+        <p>Enjoy your perfectly planned event, then share your experience with a review.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ────────────────────────────────────────────────── -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Happy Clients</span>
+      <h2>What People Say</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p>"Orbin made our wedding planning so effortless. Found the perfect planner within minutes and the event was magical!"</p>
+        <div class="testi-author"><div class="ta-avatar">A</div><div><strong>Alice Johnson</strong><span>Mumbai</span></div></div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p>"Our annual corporate conference was handled professionally. Everything from AV to catering — absolutely seamless."</p>
+        <div class="testi-author"><div class="ta-avatar">B</div><div><strong>Bob Williams</strong><span>Bangalore</span></div></div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★☆</div>
+        <p>"My daughter's birthday party was a dream! The decorator was creative and the team was super responsive."</p>
+        <div class="testi-author"><div class="ta-avatar">C</div><div><strong>Carol Davis</strong><span>Chennai</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA BANNER ──────────────────────────────────────────────────── -->
+<section class="cta-banner">
+  <div class="container">
+    <h2>Are you an Event Manager?</h2>
+    <p>Join Orbin and grow your business. Get bookings from thousands of clients looking for your expertise.</p>
+    <a href="{{ url_for('signup') }}" class="btn-white-lg">Join as a Provider <i class="fas fa-arrow-right"></i></a>
+  </div>
+</section>
+
+{% endblock %}

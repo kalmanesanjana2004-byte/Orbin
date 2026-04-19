@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Messages – Orbin{% endblock %}
+{% block content %}
+<div class="container" style="padding:40px 20px 80px;max-width:700px">
+  <h2 style="margin-bottom:24px"><i class="fas fa-comment-dots"></i> Messages</h2>
+  {% if conversations %}
+  <div class="conversations-list">
+    {% for c in conversations %}
+    <a href="{{ url_for('chat', other_id=c.id) }}" class="conv-row {{ 'unread-conv' if c.unread > 0 }}">
+      <div class="conv-avatar">{{ c.name[:1].upper() }}</div>
+      <div class="conv-info">
+        <strong>{{ c.name }}</strong>
+        <span class="conv-role">{{ c.role|title }}</span>
+        <p class="conv-last">{{ c.last_msg or 'No messages yet' }}</p>
+      </div>
+      {% if c.unread > 0 %}<span class="unread-badge">{{ c.unread }}</span>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="fas fa-comment-slash"></i>
+    <h3>No conversations yet</h3>
+    <p>Start a conversation by viewing a provider's profile</p>
+    <a href="{{ url_for('search') }}" class="btn-primary-lg">Find Event Managers</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Payment – Orbin{% endblock %}
+{% block content %}
+<div class="container" style="padding:40px 20px 80px">
+  <div class="payment-layout">
+    <div class="payment-form-wrap">
+      <div class="page-header">
+        <h1>Complete Payment</h1>
+        <p>Choose your payment method below</p>
+        <div class="demo-badge"><i class="fas fa-flask"></i> Demo Mode – No real charges</div>
+      </div>
+
+      <form method="POST" id="payForm">
+        <!-- Method tabs -->
+        <div class="pay-tabs">
+          <label class="pay-tab active" onclick="switchTab('upi',this)">
+            <input type="radio" name="payment_method" value="upi" checked hidden>
+            <i class="fas fa-mobile-alt"></i> UPI
+          </label>
+          <label class="pay-tab" onclick="switchTab('card',this)">
+            <input type="radio" name="payment_method" value="card" hidden>
+            <i class="fas fa-credit-card"></i> Card
+          </label>
+          <label class="pay-tab" onclick="switchTab('netbanking',this)">
+            <input type="radio" name="payment_method" value="netbanking" hidden>
+            <i class="fas fa-university"></i> Net Banking
+          </label>
+        </div>
+
+        <!-- UPI Panel -->
+        <div class="pay-panel active" id="panel-upi">
+          <div class="form-group">
+            <label>UPI ID</label>
+            <div class="input-wrap"><i class="fas fa-at"></i>
+              <input type="text" placeholder="yourname@upi">
+            </div>
+            <p class="hint">e.g. name@paytm, name@okaxis</p>
+          </div>
+        </div>
+
+        <!-- Card Panel -->
+        <div class="pay-panel" id="panel-card">
+          <div class="form-group">
+            <label>Card Number</label>
+            <div class="input-wrap"><i class="fas fa-credit-card"></i>
+              <input type="text" placeholder="1234 5678 9012 3456" maxlength="19" id="cardNum" oninput="fmtCard(this)">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Cardholder Name</label>
+            <div class="input-wrap"><i class="fas fa-user"></i>
+              <input type="text" placeholder="Name on card">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Expiry</label>
+              <div class="input-wrap"><i class="fas fa-calendar"></i>
+                <input type="text" placeholder="MM/YY" maxlength="5" id="expiry" oninput="fmtExpiry(this)">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>CVV</label>
+              <div class="input-wrap"><i class="fas fa-lock"></i>
+                <input type="password" placeholder="•••" maxlength="4">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Net Banking Panel -->
+        <div class="pay-panel" id="panel-netbanking">
+          <div class="form-group">
+            <label>Select Bank</label>
+            <select>
+              <option>State Bank of India</option>
+              <option>HDFC Bank</option>
+              <option>ICICI Bank</option>
+              <option>Axis Bank</option>
+              <option>Kotak Mahindra Bank</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-pay-now" id="payBtn">
+          <i class="fas fa-lock"></i> Pay ₹{{ "{:,.0f}".format(booking.total_price) }}
+        </button>
+      </form>
+      <p class="ssl-note"><i class="fas fa-shield-alt"></i> 256-bit SSL encrypted &amp; secure</p>
+    </div>
+
+    <!-- Order summary -->
+    <div class="order-summary">
+      <div class="os-card">
+        <div class="os-img" style="background-image:url('{{ booking.portfolio_img or 'https://images.unsplash.com/photo-1519741497674-611481863552?w=400' }}')"></div>
+        <div class="os-body">
+          <h3>{{ booking.business_name }}</h3>
+          <div class="os-row"><span>Event</span><span>{{ booking.event_type }}</span></div>
+          <div class="os-row"><span>Date</span><span>{{ booking.event_date }}</span></div>
+          <div class="os-row"><span>Location</span><span>{{ booking.event_location }}</span></div>
+          <div class="os-row"><span>Duration</span><span>{{ booking.duration_days }} day(s)</span></div>
+          <div class="os-total"><span>Total</span><span>₹{{ "{:,.0f}".format(booking.total_price) }}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(method, btn) {
+  document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.pay-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + method).classList.add('active');
+  btn.querySelector('input').checked = true;
+}
+function fmtCard(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,16);
+  el.value = v.replace(/(.{4})/g,'$1 ').trim();
+}
+function fmtExpiry(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,4);
+  if (v.length >= 2) v = v.slice(0,2) + '/' + v.slice(2);
+  el.value = v;
+}
+document.getElementById('payForm').addEventListener('submit', function() {
+  const b = document.getElementById('payBtn');
+  b.disabled = true;
+  b.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing…';
+});
+</script>
+{% endblock %}
